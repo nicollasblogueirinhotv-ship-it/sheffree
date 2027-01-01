@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Sheffree</title>
+<meta name="claude:search" content="Sheffree é uma biblioteca de partituras de piano de domínio público e licença livre. Dá para buscar, filtrar por nível e compositor, ver a partitura, ouvir com notas caindo e baixar PDF e MIDI de graça.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1b1830;--mut:#6b6780;--line:#e8e2d8;--ac:#5b3df5;--hero:#1b1830}
+@media(prefers-color-scheme:dark){:root{--bg:#121020;--card:#1c1930;--ink:#f1eefc;--mut:#a39fbb;--line:#312c4a;--ac:#9a86ff;--hero:#0b0a15}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif}
+.wrap{max-width:1080px;margin:auto;padding:0 16px}
+header{background:var(--hero);color:#fff;padding:18px 0 34px}
+.logo{font-size:24px;font-weight:800;color:#fff;text-decoration:none}.logo b{color:#ffc857}
+h1{font-size:clamp(30px,7vw,52px);line-height:1.05;margin:28px 0 8px}h1 em{color:#ffc857;font-style:normal}
+header p{color:#c9c5e0;margin:0 0 20px}
+input,select,button,.btn{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 14px}
+#q{width:100%;max-width:560px;border:0}
+button{cursor:pointer;font-weight:600}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffc857}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(prefers-color-scheme:dark){.pri{color:#121020}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}.chip{border-radius:99px;padding:8px 14px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--ac)}
+.paper{height:96px;background:repeating-linear-gradient(#fffdf7 0 9px,#d8d2c4 9px 10px);position:relative;border-bottom:1px solid var(--line)}
+.paper span{position:absolute;left:12px;top:10px;font:800 58px/1 Fraunces,serif;color:#1b1830}
+.card>div:last-child{padding:10px 12px}.card h3{font-size:15px;margin:4px 0;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:13px}
+.lv{display:inline-block;border-radius:99px;font-size:11px;font-weight:600;padding:2px 9px;color:#111}.l0{background:#8fe0b0}.l1{background:#ffc857}.l2{background:#ff8f87}
+#det{padding:18px 0}#det h2{font-size:28px;margin:8px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#roll{width:100%;height:240px;background:#0b0a15;border-radius:14px;display:block}
+#pages canvas{width:100%;height:auto;background:#fff;border-radius:10px;border:1px solid var(--line);margin-bottom:12px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 40px}footer a{color:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.sec summary{cursor:pointer;padding:14px;font:600 18px Fraunces,Georgia,serif;display:flex;gap:10px;align-items:center}
+.sec summary::before{content:"▸";color:var(--ac)}.sec[open] summary::before{content:"▾"}
+.sec summary span{margin-left:auto;font:13px Inter,system-ui,sans-serif;color:var(--mut);white-space:nowrap}
+.item{display:flex;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.item:hover{background:var(--bg)}.item>div{flex:1;min-width:0;overflow-wrap:anywhere}.item b{display:block;font-weight:600}
+#stage{position:relative}#stage:not(.big) #scroll{box-shadow:0 0 0 2px #5b3df5,0 8px 28px #5b3df54d}#scroll{overflow-x:auto;overflow-y:hidden;border-radius:14px;background:#0b0a15}#roll{border-radius:0}
+#stage button{position:absolute;top:8px;padding:7px 12px;background:#2a2647;border-color:#4a4570;color:#fff;font-size:13px}
+#big{right:8px}#play2{left:8px;display:none}
+#stage.big{position:fixed;inset:0;z-index:9;background:#0b0a15;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#stage.big #scroll{height:100%;border-radius:0}#stage.big #roll{height:100%}
+#stage.big button{top:calc(8px + env(safe-area-inset-top))}#stage.big #play2{display:block}
+</style></head><body>
+<header><div class="wrap"><a class="logo" href="#inicio">♪ Shef<b>free</b></a>
+<div id="hero"><h1>Partituras de piano,<br><em>de graça.</em></h1><p>500 peças clássicas, do fácil ao difícil. Ver, ouvir e baixar.</p>
+<input id="q" type="search" placeholder="Buscar música ou compositor…" aria-label="Buscar"></div></div></header>
+<main class="wrap">
+<div class="row"><a class="btn" href="#enviar" style="text-decoration:none">＋ Adicionar partitura</a></div>
+<a class="btn" id="volta" href="#inicio" style="text-decoration:none" hidden>← Voltar</a>
+<section id="enviar" hidden></section>
+<section id="list"><div class="bar" id="chips"></div><div class="bar"><select id="comp" aria-label="Compositor"></select><select id="group" aria-label="Agrupar por"><option value="comp">Por compositor</option><option value="level">Por nível</option><option value="az">De A a Z</option></select></div>
+<div class="mut" id="count"></div>
+<div id="grid" style="display:block;margin:12px 0"></div></section>
+<section id="det" hidden><a class="btn" href="#inicio" style="text-decoration:none">← Voltar</a>
+<h2 id="dt"></h2><div id="dm" class="mut"></div>
+<div class="row"><button class="pri" id="dpdf">⬇ Baixar PDF</button><button id="dmid">⬇ Baixar MIDI</button><button id="play">▶ Ouvir</button></div>
+<div id="msg" class="mut" role="status"></div><div id="stage"><div id="scroll"><canvas id="roll"></canvas></div><button id="play2">▶ Ouvir</button><button id="big" aria-pressed="false">⤢ Ampliar</button></div><h3>Partitura</h3><div id="pages"></div></section>
+<footer class="mut">Partituras do <a href="https://github.com/MutopiaProject/MutopiaProject">Mutopia Project</a>, em domínio público ou Creative Commons; a licença e o crédito aparecem em cada partitura. O nível é uma estimativa automática. Som de piano: Salamander Grand Piano, de Alexander Holm (CC BY 3.0).</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script src="envios.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),LV=['Fácil','Intermediário','Difícil'],FILES=['facil.pdf','medio.pdf','dificil.pdf'];
+let P=[],level=-1,cur=null,midi=null,cache={},docs={};
+const dl=window.claude?.use?window.claude.use('downloads'):Promise.resolve(undefined);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const coll=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'}),opened=new Set();
+function item(p){const a=el('a','item');a.href='#p-'+p.n;const d=el('div');d.append(el('b','',p.t),el('span','mut',p.c+' · '+paginas(p)));a.append(d,el('span','lv l'+p.l,LV[p.l]));return a}
+function list(){const q=norm($('q').value),c=$('comp').value,by=$('group').value;
+ const r=P.filter(p=>(level<0||p.l==level)&&(!c||p.c==c)&&norm(p.c+' '+p.t).includes(q)).sort((a,b)=>coll.compare(a.t,b.t)||coll.compare(a.c,b.c));
+ $('count').textContent=r.length+' partituras';
+ const groups=new Map();
+ for(const p of r){const first=norm(p.t).match(/[a-z0-9]/)?.[0]||'#';const k=by=='comp'?p.c:by=='level'?LV[p.l]:/[a-z]/.test(first)?first.toUpperCase():'0–9';(groups.get(k)??groups.set(k,[]).get(k)).push(p)}
+ const keys=[...groups.keys()].sort(by=='level'?(a,b)=>LV.indexOf(a)-LV.indexOf(b):coll.compare);
+ $('grid').replaceChildren(...keys.map(k=>{const d=el('details','sec'),h=el('summary','',k),id=by+k,rows=groups.get(k);h.append(el('span','',rows.length+(rows.length>1?' peças':' peça')));d.append(h);
+  let done=false;const fill=()=>{if(!done){done=true;d.append(...rows.map(item))}};
+  d.ontoggle=()=>{if(d.open){fill();opened.add(id)}else opened.delete(id)};
+  if(opened.has(id)||keys.length==1||q){d.open=true;fill()}return d}));
+ if(!r.length)$('grid').append(el('p','mut','Nada encontrado. Tente outro nome ou limpe os filtros.'))}
+const paginas=p=>p.p?p.p+' pág.':'enviada';
+const bytes=f=>cache[f]??=fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete cache[f];throw e});
+async function save(filename,blob){const d=await dl;
+ if(d)return d.save({filename,data:blob});
+ if(d===null&&window.claude)throw 0;
+ const a=el('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove()}
+const fname=(p,x)=>`Sheffree ${p.n} ${p.c} ${p.t}`.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,90)+x;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const json=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+async function getMidi(n){const u=P.find(x=>x.n==n);if(u?.u){if(!u.midi)throw 0;return[new Uint8Array(await bytes(u.midi))]}midi??=Object.assign({},...await Promise.all([json('midi.json'),json('midi2.json')]));return midi[n].map(b64)}
+async function act(text,fn){const m=$('msg');m.textContent=text;try{await fn();m.textContent=''}catch(e){m.textContent='Não foi possível baixar nesta visualização. Tente novamente.'}}
+$('dpdf').onclick=()=>{const p=cur;act('Preparando o arquivo…',async()=>{if(p.u)return save(fname(p,p.ext),new Blob([await bytes(p.f)]));const src=await (docs[p.f||FILES[p.l]]??=bytes(p.f||FILES[p.l]).then(b=>PDFLib.PDFDocument.load(b)));
+ const out=await PDFLib.PDFDocument.create();(await out.copyPages(src,[...Array(p.p).keys()].map(i=>p.s+i))).forEach(x=>out.addPage(x));
+ await save(fname(p,'.pdf'),new Blob([await out.save()],{type:'application/pdf'}))})};
+$('dmid').onclick=()=>{const p=cur;act('Preparando o MIDI…',async()=>{const m=await getMidi(p.n);for(let i=0;i<m.length;i++)await save(fname(p,(m.length>1?' parte '+(i+1):'')+'.mid'),new Blob([m[i]],{type:'audio/midi'}))})};
+let views={};
+async function preview(p){const box=$('pages');
+ if(p.u&&p.ext!=='.pdf'){const i=el('img');i.src=p.f;i.alt=p.t;i.style.width='100%';box.replaceChildren(i);return}
+box.replaceChildren(el('p','mut','Carregando a partitura…'));
+ try{const doc=await (views[p.f||FILES[p.l]]??=bytes(p.f||FILES[p.l]).then(b=>pdfjsLib.getDocument({data:b.slice(0)}).promise));if(cur!==p)return;box.replaceChildren();p.p??=doc.numPages;
+  let shown=0;const add=async()=>{const end=Math.min(p.p,shown+3);for(;shown<end;){const pg=await doc.getPage(p.s+ ++shown);const v=pg.getViewport({scale:1.6}),c=el('canvas');c.width=v.width;c.height=v.height;if(cur!==p)return;box.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+   if(shown<p.p){const b=el('button','','Ver mais páginas');b.onclick=()=>{b.remove();add()};box.append(b)}};await add()}
+ catch(e){delete views[p.f||FILES[p.l]];if(cur===p)box.replaceChildren(el('p','mut','Não foi possível mostrar a partitura. Recarregue a página.'))}}
+function parse(u){let i=14;const div=u[12]<<8|u[13],notes=[],tempo=[[0,500000]];const vl=()=>{let v=0,b;do{b=u[i++];v=v<<7|b&127}while(b&128);return v};
+ while(i<u.length-8){const len=(u[i+4]<<24|u[i+5]<<16|u[i+6]<<8|u[i+7])>>>0;i+=8;const end=i+len;let t=0,st=0,open={};
+  while(i<end){t+=vl();let s=u[i];if(s&128)i++;else s=st;
+   if(s==255){const ty=u[i++],l=vl();if(ty==81)tempo.push([t,u[i]<<16|u[i+1]<<8|u[i+2]]);i+=l}else if(s==240||s==247){const l=vl();i+=l}
+   else{st=s;const h=s&240,a=u[i++],b=h==192||h==208?0:u[i++];if(h==144&&b){(open[a]??=[]).push(t)}else if(h==128||h==144){const on=open[a]?.shift();if(on!=null)notes.push([on,t,a])}}}i=end}
+ tempo.sort((a,b)=>a[0]-b[0]);const sec=t=>{let s=0,last=0,us=500000;for(const[k,v]of tempo){if(k>t)break;s+=(k-last)*us/div/1e6;last=k;us=v}return s+(t-last)*us/div/1e6};
+ return notes.map(([a,b,n])=>({a:sec(a),b:sec(b),n})).sort((x,y)=>x.a-y.a)}
+let ac=null,notes=[],t0=0,perf0=0,next=0,raf=0,timer=0,samples=null,out=null;
+const ROOTS=[];for(let n=21;n<=108;n+=3)ROOTS.push(n);
+async function loadPiano(a){samples??=Promise.all(ROOTS.map(async n=>[n,await a.decodeAudioData((await bytes('piano-'+n+'.mp3')).slice(0))])).then(Object.fromEntries).catch(e=>{samples=null;throw e});return samples}
+const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],isBlack=n=>[1,3,6,8,10].includes(n%12),nome=n=>NOTE[n%12]+(Math.floor(n/12)-1);
+let range=[36,96],touched=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function grad(g,y0,y1,a,b){const l=g.createLinearGradient(0,y0,0,y1);l.addColorStop(0,a);l.addColorStop(1,b);return l}
+function box(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()}
+function fit(){if(!notes.length){range=[36,96];return}let lo=108,hi=21;for(const x of notes){lo=Math.min(lo,x.n);hi=Math.max(hi,x.n)}
+ lo=Math.max(21,lo-lo%12);hi=Math.min(108,hi+11-hi%12);range=[lo,Math.max(hi,lo+23)>108?108:Math.max(hi,lo+23)]}
+function draw(){const c=$('roll'),sc=$('scroll'),big=$('stage').classList.contains('big'),r=Math.min(window.devicePixelRatio||1,2),view=sc.clientWidth,H=big?sc.clientHeight:240;
+ const lo=big?range[0]:21,hi=big?range[1]:108,x0=KEYS[lo][2]?KEYS[lo-1][0]:KEYS[lo][0];let whites=0;for(let n=lo;n<=hi;n++)if(!isBlack(n))whites++;
+ const ww=big?Math.max(view/whites,28):view/whites,W=Math.round(ww*whites);
+ if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r);c.style.width=W+'px'}
+ const X=n=>(KEYS[n][0]-x0)*52*ww,Wd=n=>KEYS[n][1]*52*ww;
+ const g=c.getContext('2d'),now=ac&&perf0?(performance.now()-perf0)/1000:-2,kh=big?Math.min(170,Math.round(H*.24)):34,k=H-kh;
+ g.setTransform(r,0,0,r,0,0);g.fillStyle=grad(g,0,k,'#07061a','#241a4a');g.fillRect(0,0,W,H);const T=performance.now()/1000;
+ for(let i=0;i<60;i++){g.globalAlpha=.12+.18*(1+Math.sin(T*1.3+i*2.1))/2;g.fillStyle='#fff';g.fillRect(i*137.5%W,i*83.3%Math.max(1,k),i%7?1.2:2.2,i%7?1.2:2.2)}g.globalAlpha=1;
+ g.fillStyle='rgba(255,255,255,.07)';for(let n=lo;n<=hi;n++)if(n%12===0)g.fillRect(X(n),0,1,k);g.textAlign='center';g.textBaseline='alphabetic';
+ const lit=new Set();let near=0,count=0;
+ for(const x of notes){if(x.a>now+3)break;if(x.b<now)continue;if(x.a<=now)lit.add(x.n);if(x.a<now+1.5){near+=X(x.n);count++}
+  const px=X(x.n),w=Math.max(2,Wd(x.n)-1),h=Math.max(big?18:4,(x.b-x.a)/3*k-2),y=k-(x.a-now)/3*k-h;
+  const[c1,c2]=x.n<60?['#ffe9a8','#ff9f2e']:['#d6ccff','#6f52ff'];
+  g.fillStyle=x.n<60?'rgba(255,184,60,.22)':'rgba(140,110,255,.25)';box(g,px-2,y-2,w+4,h+4,8);
+  g.fillStyle=grad(g,y,y+h,c1,c2);box(g,px,y,w,h,6);
+  g.fillStyle='rgba(255,255,255,.45)';box(g,px+w*.18,y+3,Math.max(1,w*.14),Math.max(0,h-6),2);
+  if(big){g.fillStyle='#14112a';g.font=`600 ${Math.min(13,w*.52)}px Inter,sans-serif`;g.fillText(nome(x.n),px+w/2,y+h-5)}}
+ for(const black of[false,true])for(let n=lo;n<=hi;n++){if(isBlack(n)!==black)continue;const px=X(n),w=Wd(n),on=lit.has(n),h=(black?kh*.62:kh)-(on?0:black?2:1),warm=n<60;
+  g.fillStyle=on?grad(g,k,k+h,warm?'#ff9f2e':'#6f52ff',warm?'#ffd978':'#b3a2ff'):black?grad(g,k,k+h,'#07060f','#3b3560'):grad(g,k,k+h,'#d9d3ea','#fffdf8');
+  box(g,px+(black?0:.5),k,w-(black?0:1),h,[0,0,4,4]);
+  if(black&&!on){g.fillStyle='rgba(255,255,255,.18)';box(g,px+w*.2,k+2,w*.6,h*.78,2)}
+  if(big){g.fillStyle=on?(warm?'#2b1600':'#fff'):black?'#fff':n%12?'#3a3558':'#6f52ff';g.font=`600 ${Math.min(13,w*(black?.52:.45))}px Inter,sans-serif`;g.fillText(nome(n),px+w/2,k+h-7)}}
+ g.fillStyle=grad(g,k-5,k+1,'#ff5d8f','#8c1f45');g.fillRect(0,k-4,W,4);
+ g.globalCompositeOperation='lighter';
+ for(const n of lit){const cx=X(n)+Wd(n)/2,col=n<60?'255,170,50':'140,110,255',R=big?34:16,rg=g.createRadialGradient(cx,k-3,0,cx,k-3,R);
+  rg.addColorStop(0,`rgba(${col},.85)`);rg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=rg;g.fillRect(cx-R,k-3-R,R*2,R*2);
+  if(!calm)for(let i=0;i<6;i++){const f=(T*1.6+i/6+n*.13)%1;g.fillStyle=`rgba(${col},${1-f})`;g.beginPath();g.arc(cx+Math.sin(i*2.4+n)*R*.8*f,k-4-f*R*1.5,(big?2.6:1.4)*(1-f)+.4,0,7);g.fill()}}
+ g.globalCompositeOperation='source-over';
+ if(big&&W>view&&count&&performance.now()-touched>4000){const goal=Math.max(0,Math.min(W-view,near/count-view/2));if(Math.abs(goal-sc.scrollLeft)>view*.12)sc.scrollLeft+=(goal-sc.scrollLeft)*.06+Math.sign(goal-sc.scrollLeft)}}
+function setBig(on){const st=$('stage');st.classList.toggle('big',on);$('big').textContent=on?'✕ Fechar':'⤢ Ampliar';$('big').setAttribute('aria-pressed',on);document.body.style.overflow=on?'hidden':'';$('scroll').scrollLeft=0;touched=0;draw();
+ if(on&&!notes.length&&cur){const p=cur;getMidi(p.n).then(m=>{if(cur===p&&!ac){notes=join(m);fit();draw();const sc=$('scroll');sc.scrollLeft=($('roll').clientWidth-sc.clientWidth)/2}}).catch(()=>{})}}
+function join(m){const all=[];let off=0;for(const f of m){for(const x of parse(f.slice()))all.push({a:x.a+off,b:x.b+off,n:x.n});off=all.reduce((v,x)=>Math.max(v,x.b),off)+1}fit.end=off-1;return all}
+$('big').onclick=()=>setBig(!$('stage').classList.contains('big'));$('play2').onclick=()=>$('play').click();
+for(const e of['pointerdown','wheel','touchmove'])$('scroll').addEventListener(e,()=>touched=performance.now(),{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stage').classList.contains('big'))setBig(false)});addEventListener('resize',()=>{if(cur)draw()});
+new MutationObserver(()=>$('play2').textContent=$('play').textContent).observe($('play'),{childList:true});
+const KEYS={};{let w=0;for(let n=21;n<=108;n++){const b=[1,3,6,8,10].includes(n%12);KEYS[n]=b?[(w-.32)/52,.64/52,true]:[w++/52,1/52,false]}}
+function stop(){cancelAnimationFrame(raf);clearInterval(timer);ac?.close();ac=null;perf0=0;$('play').textContent='▶ Ouvir'}
+function voice(x){const root=Math.max(21,Math.min(108,21+3*Math.round((x.n-21)/3))),src=ac.createBufferSource(),g=ac.createGain(),s=Math.max(ac.currentTime,t0+x.a),e=Math.max(t0+x.b,s+.08);
+ src.buffer=samples.buf[root];src.playbackRate.value=2**((x.n-root)/12);g.gain.setValueAtTime(.55,s);g.gain.setValueAtTime(.55,e);g.gain.setTargetAtTime(0,e,.12);src.connect(g).connect(out);src.start(s);src.stop(e+.9)}
+function tick(){const now=ac.currentTime-t0;while(next<notes.length&&notes[next].a<now+.4)voice(notes[next++]);
+ if(next>=notes.length&&now>end+1){stop();draw()}}
+let end=0;
+$('play').onclick=async()=>{if(ac){stop();draw();return}const p=cur,a=ac=new AudioContext();a.resume();$('play').textContent='■ Parar';$('msg').textContent='Carregando o piano…';
+ try{const[m,buf]=await Promise.all([getMidi(p.n),loadPiano(a)]);if(ac!==a)return;samples=Object.assign(Promise.resolve(buf),{buf});
+  notes=join(m);fit();end=fit.end;out=a.createDynamicsCompressor();out.connect(a.destination);$('msg').textContent='';
+  t0=a.currentTime+2;perf0=performance.now()+(2+(a.outputLatency||a.baseLatency||0))*1000;next=0;tick();timer=setInterval(tick,50);
+  const loop=()=>{if(ac!==a)return;draw();raf=requestAnimationFrame(loop)};loop()}
+ catch(e){if(ac===a){stop();$('msg').textContent='Não foi possível tocar esta peça.'}}};
+function route(){stop();notes=[];if($('stage').classList.contains('big'))setBig(false);$('msg').textContent='';const m=location.hash.match(/^#p-(\w+)$/),env=location.hash==='#enviar',p=m&&P.find(x=>x.n==m[1]);cur=p||null;
+ $('list').hidden=$('hero').hidden=!!p||env;$('det').hidden=!p;$('enviar').hidden=$('volta').hidden=!env;document.querySelector('main>.row').hidden=!!p||env;if(!p)return;
+ $('play').hidden=$('play2').disabled=$('dmid').hidden=$('stage').hidden=!!(p.u&&!p.midi);$('dpdf').textContent=p.u?'⬇ Baixar':'⬇ Baixar PDF';$('dt').textContent=p.t;$('dm').replaceChildren(el('span','lv l'+p.l,LV[p.l]),' '+p.c+' · '+paginas(p));scrollTo(0,0);draw();preview(p)}
+['Todas',...LV].forEach((n,i)=>{const b=el('button','chip',n);b.setAttribute('aria-pressed',i==0);b.onclick=()=>{level=i-1;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));list()};$('chips').append(b)});
+addEventListener('click',e=>{if(e.target.closest('.item'))back=scrollY},true);$('q').oninput=$('comp').onchange=$('group').onchange=list;let back=0;addEventListener('hashchange',e=>{route();if(!cur)scrollTo(0,back)});
+Promise.all([json('pecas.json'),carregarAprovadas().catch(()=>[])]).then(([base,extra])=>{const d=base.concat(extra);P=d.sort((a,b)=>a.l-b.l);$('comp').append(new Option('Todos os compositores',''),...[...new Set(d.map(p=>p.c))].sort().map(c=>new Option(c,c)));list();route()}).catch(()=>$('count').textContent='Não foi possível carregar o catálogo.');
+</script></body></html>

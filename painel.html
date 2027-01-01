@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Sheffree Painel</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:16px;background:#121020;color:#f1eefc;font:15px/1.45 system-ui,sans-serif}
+h1 b{color:#ffc857}input,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #312c4a;background:#1c1930;color:inherit}
+article{border:1px solid #312c4a;border-radius:14px;padding:14px;margin:12px 0;display:grid;gap:8px}.row{display:flex;gap:8px;flex-wrap:wrap}
+a{color:#9a86ff}button{cursor:pointer}button.ok{background:#1f7a4c}button.no{background:#8c2f3f}button[aria-pressed=true]{background:#5b3df5}</style></head><body>
+<h1>♪ Shef<b>free</b> · Painel</h1><p id="msg" role="status"></p><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="comum.js"></script>
+<script>
+const app=document.getElementById('app'),msg=document.getElementById('msg');let aba='pendente',uid;
+const sair=async()=>{await sb.auth.signOut();location.reload()};
+async function ok(promessa){const r=await promessa;if(r.error)throw r.error;return r}
+async function fazer(f){msg.textContent='Salvando…';try{await f();await mostrar();msg.textContent='Feito.'}catch(e){msg.textContent='Erro: '+e.message}}
+async function mostrar(){
+ const{data}=await ok(sb.from('envios').select('*, envios_autor(email)').eq('status',aba).order('criado').limit(100));
+ const paths=data.flatMap(e=>[e.path,e.midi_path]).filter(Boolean);
+ const links=paths.length?(await ok(sb.storage.from('partituras').createSignedUrls(paths,3600))).data:[];
+ const url=Object.fromEntries(links.map(l=>[l.path,l.signedUrl]));
+ const abas=h('div',{className:'row'},...['pendente','aprovada','recusada'].map(s=>h('button',{textContent:s[0].toUpperCase()+s.slice(1)+'s',ariaPressed:String(s===aba),onclick:()=>{aba=s;fazer(async()=>{})}})),h('button',{textContent:'Sair',onclick:sair}));
+ app.replaceChildren(abas,...(data.length?data.map(e=>{
+  const t=h('input',{value:e.titulo,maxLength:120,ariaLabel:'Nome'}),c=h('input',{value:e.compositor,maxLength:80,ariaLabel:'Compositor'});
+  const l=h('select',{ariaLabel:'Nível'},...NIVEIS.map((n,i)=>new Option(n,i)));l.value=e.nivel;
+  const novo=h('input',{type:'file',accept:'.pdf,.png,.jpg,.jpeg'}),midi=h('input',{type:'file',accept:'.mid,.midi'});
+  const salvar=async status=>{const m={titulo:t.value.trim(),compositor:c.value.trim(),nivel:+l.value,status},velhos=[];
+   if(novo.files[0]){m.path=await subir(uid,novo.files[0]);velhos.push(e.path)}
+   if(midi.files[0]){m.midi_path=await subir(uid,midi.files[0]);if(e.midi_path)velhos.push(e.midi_path)}
+   await ok(sb.from('envios').update(m).eq('id',e.id));if(velhos.length)await sb.storage.from('partituras').remove(velhos)};
+  const excluir=async()=>{await ok(sb.from('envios').delete().eq('id',e.id));await ok(sb.storage.from('partituras').remove([e.path,e.midi_path].filter(Boolean)))};
+  return h('article',{},h('small',{textContent:'Enviada por '+(e.envios_autor?.email||'?')+' em '+new Date(e.criado).toLocaleString('pt-BR')}),t,c,l,
+   h('a',{href:url[e.path]||'#',target:'_blank',rel:'noopener',textContent:'Abrir partitura'}),
+   ...(e.midi_path?[h('a',{href:url[e.midi_path]||'#',textContent:'Baixar MIDI'})]:[]),
+   h('label',{},'Trocar partitura: ',novo),h('label',{},'Trocar ou adicionar MIDI: ',midi),
+   h('div',{className:'row'},h('button',{className:'ok',textContent:'Aprovar',onclick:()=>fazer(()=>salvar('aprovada'))}),
+    h('button',{className:'no',textContent:'Recusar',onclick:()=>fazer(()=>salvar('recusada'))}),
+    h('button',{textContent:'Salvar edição',onclick:()=>fazer(()=>salvar(e.status))}),
+    h('button',{textContent:'Excluir',onclick:()=>confirm('Excluir de vez?')&&fazer(excluir)})))
+ }):[h('p',{textContent:'Nada aqui.'})]))}
+(async()=>{if(!sb)return msg.textContent='Preencha o config.js primeiro.';
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session)return app.replaceChildren(h('button',{textContent:'Entrar com o Google',onclick:entrar}));
+ uid=session.user.id;const{data:admin}=await sb.rpc('is_admin');
+ if(!admin)return app.replaceChildren(h('p',{textContent:'Esta conta não tem acesso.'}),h('button',{textContent:'Sair',onclick:sair}));
+ fazer(async()=>{})})();
+</script></body></html>
